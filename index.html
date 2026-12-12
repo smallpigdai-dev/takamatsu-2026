@@ -1,0 +1,2393 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="私人旅遊手冊" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <title>私人旅遊手冊</title>
+  <style>
+    :root {
+      --bg: #f6f4ec;
+      --paper: #fffdf8;
+      --ink: #1f2421;
+      --muted: #666b67;
+      --yellow: #fbd974;
+      --mint: #c6f0d8;
+      --blue: #cde6fa;
+      --pink: #fad4d8;
+      --purple: #e4d8fa;
+      --peach: #fde4c2;
+      --gray: #e7e5dd;
+      --danger: #f7b8b8;
+      --border: 2px solid #1f2421;
+      --shadow: 0 2px 0 #1f2421;
+      --shadow-sm: 0 1.5px 0 #1f2421;
+      --radius: 14px;
+      --font: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: var(--ink);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    .hidden { display: none !important; }
+
+    /* =========================================================
+       LOCK SCREEN
+       ========================================================= */
+    #lock-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--paper);
+      border: var(--border);
+      border-radius: 20px;
+      box-shadow: 0 4px 0 var(--ink);
+      overflow: hidden;
+    }
+
+    .lock-header {
+      background: var(--yellow);
+      border-bottom: var(--border);
+      padding: 18px 20px;
+      text-align: center;
+    }
+
+    .lock-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 8px;
+      border-radius: 16px;
+      background: var(--paper);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
+    .lock-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .lock-sub {
+      margin: 4px 0 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #464947;
+    }
+
+    .lock-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+
+    .input-box {
+      width: 100%;
+      padding: 10px 12px;
+      border: var(--border);
+      border-radius: 12px;
+      background: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .input-box:focus {
+      background: #fffef9;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pw-wrap .input-box {
+      padding-right: 44px;
+    }
+
+    .pw-eye {
+      position: absolute;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .url-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      background: var(--mint);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .link-btn {
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: underline;
+      color: var(--ink);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border: var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-size: 14px;
+      font-weight: 800;
+      background: #fff;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1.5px);
+      box-shadow: 0 0.5px 0 var(--ink);
+    }
+
+    .btn-primary { background: var(--yellow); }
+    .btn-mint { background: var(--mint); }
+    .btn-blue { background: var(--blue); }
+    .btn-danger { background: var(--danger); }
+    .btn-dark { background: var(--ink); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+    .btn-pill { border-radius: 999px; }
+    .btn-full { width: 100%; }
+
+    .status-banner {
+      padding: 9px 12px;
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+    .status-error { background: var(--danger); }
+    .status-info { background: var(--blue); }
+
+    /* =========================================================
+       FIXED MOBILE APP SHELL
+       ========================================================= */
+    #app-shell {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    @media (min-width: 501px) {
+      #app-shell {
+        border-left: var(--border);
+        border-right: var(--border);
+      }
+    }
+
+    #app-header {
+      flex-shrink: 0;
+      background: var(--paper);
+      border-bottom: var(--border);
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      background: var(--yellow);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      margin: 1px 0 0;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sync-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      font-size: 11px;
+      font-weight: 900;
+      background: var(--mint);
+      white-space: nowrap;
+    }
+    .sync-pill.syncing { background: var(--yellow); }
+    .sync-pill.offline { background: var(--pink); }
+    .sync-pill.unauth { background: var(--danger); }
+
+    .icon-circle-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      background: var(--yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    #main-content {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      padding: 12px 12px 24px;
+    }
+
+    #bottom-nav {
+      flex-shrink: 0;
+      background: var(--paper);
+      border-top: var(--border);
+      padding: 6px 8px max(8px, env(safe-area-inset-bottom, 8px));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 5px 2px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .nav-btn .nav-ico { font-size: 16px; line-height: 1.1; }
+
+    .nav-btn.active {
+      background: var(--yellow);
+      color: var(--ink);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =========================================================
+       COMMON CARDS & BADGES
+       ========================================================= */
+    .card {
+      background: var(--paper);
+      border: var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .card-head {
+      background: var(--yellow);
+      border-bottom: var(--border);
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-body { padding: 10px 12px; }
+
+    .item-card {
+      background: #fff;
+      border: var(--border);
+      border-radius: 13px;
+      box-shadow: var(--shadow);
+      padding: 10px 12px;
+      margin-bottom: 9px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .cat-交通 { background: var(--mint); }
+    .cat-住宿 { background: var(--blue); }
+    .cat-景點 { background: var(--yellow); }
+    .cat-美食 { background: var(--pink); }
+    .cat-集章 { background: var(--purple); }
+    .cat-購物 { background: var(--peach); }
+    .cat-門票\/體驗 { background: var(--purple); }
+    .cat-服飾 { background: var(--blue); }
+    .cat-呆呆獸周邊 { background: var(--pink); }
+    .cat-伴手禮 { background: var(--yellow); }
+    .cat-零食\/食品 { background: var(--peach); }
+    .cat-藥妝\/日用 { background: var(--mint); }
+    .cat-其他 { background: var(--gray); }
+
+    .seg-control {
+      display: inline-flex;
+      background: #fff;
+      border: var(--border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .seg-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .seg-btn.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .day-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 10px;
+      background: var(--paper);
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .day-pill {
+      flex-shrink: 0;
+      min-width: 56px;
+      padding: 5px 8px;
+      border-radius: 11px;
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #fff;
+    }
+
+    .day-pill.active {
+      background: var(--yellow);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .day-pill .d-idx { font-size: 10px; font-weight: 800; color: var(--muted); }
+    .day-pill.active .d-idx { color: var(--ink); }
+    .day-pill .d-date { font-size: 12px; font-weight: 900; }
+
+    .time-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 7px;
+      background: var(--ink);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .notes-clamp {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .check-box {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border: var(--border);
+      border-radius: 6px;
+      background: #fff;
+      position: relative;
+      flex-shrink: 0;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .check-box:checked { background: var(--mint); }
+    .check-box:checked::after {
+      content: "✓";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .mini-icon-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid var(--ink);
+      background: #f2efe7;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .mini-icon-btn:active { transform: translateY(1px); }
+    .mini-icon-btn.mint { background: var(--mint); }
+    .mini-icon-btn.yellow { background: var(--yellow); }
+    .mini-icon-btn:disabled { opacity: 0.35; cursor: default; }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      background: #fff;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--mint);
+      transition: width 0.25s ease;
+    }
+
+    /* =========================================================
+       ULTRA-COMPACT SHOPPING TAB
+       ========================================================= */
+    .shop-summary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .shop-sum-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 6px 9px;
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      background: #fff;
+      min-height: 34px;
+    }
+
+    .shop-sum-box.bought { background: var(--mint); }
+
+    .shop-sum-label {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .shop-sum-box.bought .shop-sum-label { color: var(--ink); }
+
+    .shop-sum-val {
+      text-align: right;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shop-sum-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--ink);
+      background: #fff;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .filter-pill.active { background: var(--ink); color: #fff; }
+    .filter-pill.active-unbought { background: var(--yellow); color: var(--ink); }
+    .filter-pill.active-bought { background: var(--mint); color: var(--ink); }
+
+    .shop-card {
+      background: #fff;
+      border: var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      padding: 7px 9px;
+      margin-bottom: 7px;
+      transition: background-color 0.15s ease;
+    }
+
+    .shop-card.is-bought { background: #edf8f1; }
+
+    .shop-row-1 {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .shop-name {
+      flex: 1;
+      min-width: 0;
+      font-size: 14px;
+      font-weight: 900;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shop-card.is-bought .shop-name {
+      text-decoration: line-through;
+      color: #7a807c;
+    }
+
+    .shop-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .shop-row-2 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 4px;
+      padding-left: 27px;
+    }
+
+    .shop-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .shop-tag-loc { background: #f0ede5; color: var(--ink); }
+    .shop-tag-price { background: #fef3c7; border: 1px solid var(--ink); color: var(--ink); }
+
+    .shop-note {
+      margin-top: 3px;
+      padding-left: 27px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.3;
+      white-space: pre-line;
+    }
+
+    .drag-handle {
+      width: 20px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1.5px solid var(--ink);
+      background: #f2efe7;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+
+    .shop-dragging {
+      background: #fff6d1 !important;
+      box-shadow: 0 5px 0 var(--ink) !important;
+      transform: scale(1.015);
+      position: relative;
+      z-index: 15;
+    }
+
+    /* =========================================================
+       MODALS & TOAST
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 24, 22, 0.45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 10px;
+      z-index: 60;
+    }
+
+    @media (min-width: 501px) {
+      .modal-backdrop { align-items: center; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--paper);
+      border: var(--border);
+      border-radius: 18px;
+      box-shadow: 0 4px 0 var(--ink);
+    }
+
+    .modal-head {
+      position: sticky;
+      top: 0;
+      background: var(--yellow);
+      border-bottom: var(--border);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 2;
+    }
+
+    .modal-title { margin: 0; font-size: 15px; font-weight: 900; }
+
+    .modal-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+    .toast {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: var(--ink);
+      color: var(--paper);
+      border: 2px solid var(--yellow);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 14px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .divider {
+      border: none;
+      border-top: 1.5px dashed #ccc9bf;
+      margin: 4px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       LOCK SCREEN (Shown when not unlocked)
+       ========================================================= -->
+  <section id="lock-screen" class="hidden">
+    <div class="lock-card">
+      <div class="lock-header">
+        <div class="lock-icon">🔒</div>
+        <h1 class="lock-title">私人旅遊手冊</h1>
+        <p class="lock-sub">全鎖隱私模式・資料僅存於你的雲端硬碟</p>
+      </div>
+      <form id="lock-form" class="lock-body">
+        <div id="lock-url-summary-wrap" class="hidden">
+          <div class="url-summary">
+            <span>☁️ 已預設雲端同步網址</span>
+            <button type="button" id="toggle-url-edit-btn" class="link-btn">變更網址</button>
+          </div>
+        </div>
+
+        <div id="lock-url-input-wrap">
+          <label class="field-label" for="lock-url-input">Google 雲端同步網址（/exec）</label>
+          <input type="url" id="lock-url-input" class="input-box" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" />
+        </div>
+
+        <div>
+          <label class="field-label" for="lock-token-input">專屬同步密碼（Token）</label>
+          <div class="pw-wrap">
+            <input type="password" id="lock-token-input" class="input-box" placeholder="請輸入專屬密碼" autocomplete="current-password" required />
+            <button type="button" id="lock-eye-btn" class="pw-eye" aria-label="顯示或隱藏密碼">👁️</button>
+          </div>
+        </div>
+
+        <div id="lock-status" class="status-banner hidden"></div>
+
+        <button type="submit" id="lock-submit-btn" class="btn btn-primary btn-full">🔓 解鎖並載入雲端資料</button>
+
+        <hr class="divider" />
+
+        <label class="btn btn-sm btn-full" style="cursor:pointer;">
+          📂 離線匯入 JSON 備份
+          <input type="file" id="lock-offline-import" accept=".json,application/json" class="hidden" />
+        </label>
+      </form>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       MAIN APP SHELL (Shown only after unlock)
+       ========================================================= -->
+  <div id="app-shell" class="hidden">
+    <header id="app-header">
+      <div class="brand" id="brand-open-settings" title="點擊編輯標題與設定">
+        <div class="brand-icon" id="brand-icon-wrap">
+          <img src="icon.png" alt="" onerror="this.remove(); document.getElementById('brand-icon-wrap').textContent='🧳';" />
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title" id="header-title">我的旅遊手冊</h1>
+          <p class="brand-sub" id="header-subtitle">私人雲端同步</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="sync-pill-btn" class="sync-pill" title="雲端同步狀態">☁️ 已同步</button>
+        <button id="backup-open-btn" class="icon-circle-btn" title="備份與設定">📦</button>
+      </div>
+    </header>
+
+    <main id="main-content"></main>
+
+    <nav id="bottom-nav" aria-label="主導覽">
+      <button class="nav-btn active" data-tab="itinerary"><span class="nav-ico">📅</span><span>行程</span></button>
+      <button class="nav-btn" data-tab="expenses"><span class="nav-ico">💵</span><span>費用</span></button>
+      <button class="nav-btn" data-tab="collectibles"><span class="nav-ico">🎯</span><span>收集</span></button>
+      <button class="nav-btn" data-tab="shopping"><span class="nav-ico">🛍️</span><span>購物</span></button>
+      <button class="nav-btn" data-tab="packing"><span class="nav-ico">🎒</span><span>攜帶</span></button>
+    </nav>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Dynamic Modal Container -->
+  <div id="modal-root" class="modal-backdrop hidden"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION (Optional: paste your new GAS /exec URL here, or leave blank)
+    // NEVER put your secret token here!
+    // =========================================================================
+    const DEFAULT_CLOUD_SYNC_URL = "";
+
+    // LocalStorage keys
+    const LS_URL = "travel_lock_url";
+    const LS_TOKEN = "travel_lock_token";
+    const LS_UNLOCKED = "travel_lock_unlocked";
+    const LS_DATA = "travel_lock_data";
+
+    // =========================================================================
+    // SAFE STORAGE HELPERS (Prevents blank screen in restricted environments)
+    // =========================================================================
+    const memStore = {};
+    function safeGet(k) {
+      try {
+        const v = window.localStorage.getItem(k);
+        if (v !== null) return v;
+      } catch (e) {}
+      return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null;
+    }
+    function safeSet(k, v) {
+      memStore[k] = String(v);
+      try { window.localStorage.setItem(k, String(v)); } catch (e) {}
+    }
+    function safeRemove(k) {
+      delete memStore[k];
+      try { window.localStorage.removeItem(k); } catch (e) {}
+    }
+
+    // =========================================================================
+    // EMPTY STATE & SCHEMA NORMALIZATION
+    // =========================================================================
+    function createEmptyState() {
+      return {
+        updatedAt: 0,
+        hasUserEdits: false,
+        exchangeRate: 0.205,
+        meta: { title: "我的旅遊手冊", subtitle: "" },
+        itinerary: [],
+        expenses: [],
+        manholes: [],
+        stamps: [],
+        packing: [],
+        shopping: []
+      };
+    }
+
+    function normalizeState(raw) {
+      const base = createEmptyState();
+      if (!raw || typeof raw !== "object") return base;
+      return {
+        updatedAt: typeof raw.updatedAt === "number" ? raw.updatedAt : 0,
+        hasUserEdits: Boolean(raw.hasUserEdits),
+        exchangeRate: Number(raw.exchangeRate) > 0 ? Number(raw.exchangeRate) : 0.205,
+        meta: {
+          title: (raw.meta && typeof raw.meta.title === "string" && raw.meta.title.trim()) ? raw.meta.title.trim() : "我的旅遊手冊",
+          subtitle: (raw.meta && typeof raw.meta.subtitle === "string") ? raw.meta.subtitle.trim() : ""
+        },
+        itinerary: Array.isArray(raw.itinerary) ? raw.itinerary : [],
+        expenses: Array.isArray(raw.expenses) ? raw.expenses : [],
+        manholes: Array.isArray(raw.manholes) ? raw.manholes : [],
+        stamps: Array.isArray(raw.stamps) ? raw.stamps : [],
+        packing: Array.isArray(raw.packing) ? raw.packing : [],
+        shopping: Array.isArray(raw.shopping) ? raw.shopping : []
+      };
+    }
+
+    // =========================================================================
+    // APP STATE & UI STATE
+    // =========================================================================
+    let state = createEmptyState();
+    const ui = {
+      tab: "itinerary",
+      itView: "timeline",       // 'timeline' | 'week'
+      selectedDay: "",
+      expandedItId: null,
+      shopFilter: "all",        // 'all' | 'unbought' | 'bought'
+      shopSortMode: false,
+      syncState: "synced",      // 'syncing' | 'synced' | 'offline' | 'unauth'
+      lastSync: ""
+    };
+
+    function getSyncUrl() {
+      return (safeGet(LS_URL) || DEFAULT_CLOUD_SYNC_URL || "").trim();
+    }
+    function getToken() {
+      return (safeGet(LS_TOKEN) || "").trim();
+    }
+
+    // =========================================================================
+    // GAS POST-ONLY CLOUD SYNC PROTOCOL (CORS-safe, token never in URL)
+    // =========================================================================
+    async function gasPost(url, payload) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+        redirect: "follow"
+      });
+      if (!res.ok) throw new Error("HTTP_" + res.status);
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error("INVALID_JSON");
+      }
+    }
+
+    let pushTimer = null;
+
+    function updateSyncPill() {
+      const el = document.getElementById("sync-pill-btn");
+      if (!el) return;
+      el.className = "sync-pill";
+      if (ui.syncState === "syncing") {
+        el.classList.add("syncing");
+        el.textContent = "☁️ 同步中...";
+      } else if (ui.syncState === "offline") {
+        el.classList.add("offline");
+        el.textContent = "☁️ 離線暫存";
+      } else if (ui.syncState === "unauth") {
+        el.classList.add("unauth");
+        el.textContent = "🔒 密碼已變更";
+      } else {
+        el.textContent = "☁️ 已同步";
+      }
+    }
+
+    async function pushCloud(showFeedback = false) {
+      const url = getSyncUrl();
+      const token = getToken();
+      if (!url || !token) {
+        ui.syncState = "offline";
+        updateSyncPill();
+        return false;
+      }
+      ui.syncState = "syncing";
+      updateSyncPill();
+      try {
+        const res = await gasPost(url, { token, action: "set", data: state });
+        if (res && res.status === "unauthorized") {
+          ui.syncState = "unauth";
+          updateSyncPill();
+          if (showFeedback) showToast("🔒 密碼已變更，請至設定更新密碼");
+          return false;
+        }
+        if (res && res.status === "ok") {
+          ui.syncState = "synced";
+          ui.lastSync = nowStr();
+          updateSyncPill();
+          if (showFeedback) showToast("✅ 已同步至雲端");
+          return true;
+        }
+        throw new Error("PUSH_FAIL");
+      } catch (e) {
+        ui.syncState = "offline";
+        updateSyncPill();
+        if (showFeedback) showToast("⚠️ 離線中，已暫存於本機");
+        return false;
+      }
+    }
+
+    async function backgroundSync(manual = false) {
+      const url = getSyncUrl();
+      const token = getToken();
+      if (!url || !token) {
+        ui.syncState = "offline";
+        updateSyncPill();
+        if (manual) showToast("⚠️ 尚未設定雲端網址或密碼");
+        return;
+      }
+      ui.syncState = "syncing";
+      updateSyncPill();
+      try {
+        const res = await gasPost(url, { token, action: "get" });
+        if (res && res.status === "unauthorized") {
+          ui.syncState = "unauth";
+          updateSyncPill();
+          if (manual) showToast("🔒 密碼驗證失敗，請更新密碼");
+          return;
+        }
+        if (res && res.status === "ok") {
+          const cloudData = res.data && typeof res.data === "object" ? normalizeState(res.data) : null;
+          const cloudTs = cloudData ? cloudData.updatedAt : 0;
+          const hasCloudContent = cloudData && (
+            cloudData.itinerary.length > 0 ||
+            cloudData.expenses.length > 0 ||
+            cloudData.shopping.length > 0 ||
+            cloudData.manholes.length > 0 ||
+            cloudData.stamps.length > 0 ||
+            cloudData.packing.length > 0 ||
+            cloudTs > 0
+          );
+
+          if (hasCloudContent && (!state.hasUserEdits || cloudTs > state.updatedAt)) {
+            state = cloudData;
+            safeSet(LS_DATA, JSON.stringify(state));
+            ensureValidSelectedDay();
+            renderApp();
+            ui.syncState = "synced";
+            ui.lastSync = nowStr();
+            updateSyncPill();
+            if (manual) showToast("✅ 已從雲端更新最新資料");
+          } else if (state.hasUserEdits && state.updatedAt > cloudTs) {
+            await pushCloud(manual);
+          } else {
+            ui.syncState = "synced";
+            ui.lastSync = nowStr();
+            updateSyncPill();
+            if (manual) showToast("✅ 雲端資料已是最新");
+          }
+          return;
+        }
+        throw new Error("SYNC_FAIL");
+      } catch (e) {
+        ui.syncState = "offline";
+        updateSyncPill();
+        if (manual) showToast("⚠️ 無法連線，目前使用離線資料");
+      }
+    }
+
+    function commitChange(toastMsg) {
+      state.updatedAt = Date.now();
+      state.hasUserEdits = true;
+      safeSet(LS_DATA, JSON.stringify(state));
+      renderApp();
+      if (toastMsg) showToast(toastMsg);
+      clearTimeout(pushTimer);
+      pushTimer = setTimeout(() => { pushCloud(false); }, 500);
+    }
+
+    // =========================================================================
+    // UTILITIES
+    // =========================================================================
+    function esc(s) {
+      if (s === null || s === undefined) return "";
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function nowStr() {
+      return new Date().toLocaleTimeString("zh-TW", { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    function sortDayStrings(days) {
+      return [...days].sort((a, b) => {
+        const pa = String(a).split("/").map(n => parseInt(n, 10));
+        const pb = String(b).split("/").map(n => parseInt(n, 10));
+        if (pa.length === 2 && pb.length === 2 && !isNaN(pa[0]) && !isNaN(pb[0])) {
+          if (pa[0] !== pb[0]) return pa[0] - pb[0];
+          return (pa[1] || 0) - (pb[1] || 0);
+        }
+        return String(a).localeCompare(String(b), undefined, { numeric: true });
+      });
+    }
+
+    function getUniqueDays() {
+      const set = new Set();
+      state.itinerary.forEach(it => { if (it.day && String(it.day).trim()) set.add(String(it.day).trim()); });
+      return sortDayStrings(Array.from(set));
+    }
+
+    function ensureValidSelectedDay() {
+      const days = getUniqueDays();
+      if (days.length === 0) {
+        ui.selectedDay = "";
+      } else if (!days.includes(ui.selectedDay)) {
+        ui.selectedDay = days[0];
+      }
+    }
+
+    function computeHeaderSubtitle() {
+      if (state.meta && state.meta.subtitle) return state.meta.subtitle;
+      const days = getUniqueDays();
+      if (days.length >= 2) return `${days[0]} – ${days[days.length - 1]}`;
+      if (days.length === 1) return days[0];
+      return "私人雲端同步";
+    }
+
+    // =========================================================================
+    // LOCK SCREEN LOGIC
+    // =========================================================================
+    function showLockScreen(prefillErr = "") {
+      document.getElementById("app-shell").classList.add("hidden");
+      document.getElementById("lock-screen").classList.remove("hidden");
+
+      const savedUrl = getSyncUrl();
+      const urlInput = document.getElementById("lock-url-input");
+      const urlWrap = document.getElementById("lock-url-input-wrap");
+      const sumWrap = document.getElementById("lock-url-summary-wrap");
+
+      urlInput.value = savedUrl;
+      if (DEFAULT_CLOUD_SYNC_URL && savedUrl === DEFAULT_CLOUD_SYNC_URL) {
+        sumWrap.classList.remove("hidden");
+        urlWrap.classList.add("hidden");
+      } else {
+        sumWrap.classList.add("hidden");
+        urlWrap.classList.remove("hidden");
+      }
+
+      document.getElementById("lock-token-input").value = "";
+      setLockStatus(prefillErr, prefillErr ? "error" : "");
+    }
+
+    function setLockStatus(msg, type) {
+      const el = document.getElementById("lock-status");
+      if (!msg) {
+        el.classList.add("hidden");
+        return;
+      }
+      el.textContent = msg;
+      el.className = "status-banner " + (type === "error" ? "status-error" : "status-info");
+    }
+
+    function enterApp() {
+      document.getElementById("lock-screen").classList.add("hidden");
+      document.getElementById("app-shell").classList.remove("hidden");
+      ensureValidSelectedDay();
+      renderApp();
+    }
+
+    // =========================================================================
+    // MAIN RENDERER
+    // =========================================================================
+    function renderApp() {
+      document.getElementById("header-title").textContent = (state.meta && state.meta.title) ? state.meta.title : "我的旅遊手冊";
+      document.getElementById("header-subtitle").textContent = computeHeaderSubtitle();
+      updateSyncPill();
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === ui.tab);
+      });
+
+      const main = document.getElementById("main-content");
+      if (ui.tab === "itinerary") renderItineraryTab(main);
+      else if (ui.tab === "expenses") renderExpensesTab(main);
+      else if (ui.tab === "collectibles") renderCollectiblesTab(main);
+      else if (ui.tab === "shopping") renderShoppingTab(main);
+      else if (ui.tab === "packing") renderPackingTab(main);
+    }
+
+    // =========================================================================
+    // TAB 1: ITINERARY
+    // =========================================================================
+    let itTapTimer = null;
+    function handleItCardTap(id) {
+      if (itTapTimer) {
+        clearTimeout(itTapTimer);
+        itTapTimer = null;
+        openItineraryModal(id);
+      } else {
+        itTapTimer = setTimeout(() => {
+          itTapTimer = null;
+          ui.expandedItId = ui.expandedItId === id ? null : id;
+          renderApp();
+        }, 210);
+      }
+    }
+
+    function renderItineraryTab(container) {
+      const days = getUniqueDays();
+      ensureValidSelectedDay();
+
+      let html = `
+        <div class="card">
+          <div class="card-head">
+            <div class="seg-control">
+              <button class="seg-btn ${ui.itView === "timeline" ? "active" : ""}" onclick="setItView('timeline')">單日時間軸</button>
+              <button class="seg-btn ${ui.itView === "week" ? "active" : ""}" onclick="setItView('week')">週行事曆</button>
+            </div>
+            <button class="btn btn-sm btn-pill" onclick="openItineraryModal(null)">+ 新增行程</button>
+          </div>
+          ${days.length > 0 ? `
+            <div class="day-strip">
+              ${days.map((d, idx) => `
+                <button class="day-pill ${ui.itView === "timeline" && ui.selectedDay === d ? "active" : ""}" onclick="selectDay('${esc(d)}')">
+                  <span class="d-idx">第 ${idx + 1} 天</span>
+                  <span class="d-date">${esc(d)}</span>
+                </button>
+              `).join("")}
+            </div>
+          ` : ""}
+        </div>
+      `;
+
+      if (days.length === 0) {
+        html += `<div class="card"><div class="empty-state">尚無行程資料，點擊上方「+ 新增行程」開始規劃。</div></div>`;
+        container.innerHTML = html;
+        return;
+      }
+
+      if (ui.itView === "timeline") {
+        const items = state.itinerary
+          .filter(it => String(it.day).trim() === ui.selectedDay)
+          .sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
+
+        const dayIdx = days.indexOf(ui.selectedDay) + 1;
+        html += `
+          <div style="display:flex;align-items:center;justify-content:space-between;margin:0 2px 8px;">
+            <span class="pill cat-住宿">第 ${dayIdx} 天・${esc(ui.selectedDay)}</span>
+            <span style="font-size:11px;font-weight:700;color:var(--muted);">單擊展開・雙擊編輯</span>
+          </div>
+        `;
+
+        if (items.length === 0) {
+          html += `<div class="card"><div class="empty-state">這一天尚無行程</div></div>`;
+        } else {
+          html += items.map(it => {
+            const expanded = ui.expandedItId === it.id;
+            return `
+              <div class="item-card" onclick="handleItCardTap('${esc(it.id)}')" style="cursor:pointer;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">
+                  <div style="display:flex;align-items:center;gap:6px;">
+                    <span class="time-badge">${esc(it.time || "--:--")}</span>
+                    <span class="pill cat-${esc(it.category || "其他")}">${esc(it.category || "其他")}</span>
+                  </div>
+                  <button class="mini-icon-btn" onclick="event.stopPropagation(); openItineraryModal('${esc(it.id)}')" title="編輯">✏️</button>
+                </div>
+                <div style="font-size:15px;font-weight:900;line-height:1.35;">${esc(it.title)}</div>
+                ${it.notes ? `
+                  <div class="${expanded ? "" : "notes-clamp"}" style="margin-top:6px;padding-top:6px;border-top:1px dashed #d4d1c8;font-size:12.5px;color:#4a4e4b;white-space:pre-line;">${esc(it.notes)}</div>
+                ` : ""}
+              </div>
+            `;
+          }).join("");
+        }
+      } else {
+        html += days.map((d, idx) => {
+          const items = state.itinerary
+            .filter(it => String(it.day).trim() === d)
+            .sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
+          return `
+            <div class="card">
+              <div class="card-head" style="padding:7px 12px;">
+                <span style="font-size:12.5px;font-weight:900;">第 ${idx + 1} 天・${esc(d)}</span>
+                <span style="font-size:11px;font-weight:800;">${items.length} 項</span>
+              </div>
+              <div class="card-body" style="padding:8px 10px;display:flex;flex-direction:column;gap:6px;">
+                ${items.map(it => `
+                  <div onclick="openItineraryModal('${esc(it.id)}')" style="display:flex;align-items:center;gap:7px;padding:6px 8px;border:1.5px solid #d5d2c8;border-radius:10px;background:#fff;cursor:pointer;">
+                    <span style="font-size:11.5px;font-weight:900;width:40px;flex-shrink:0;">${esc(it.time || "")}</span>
+                    <span class="pill cat-${esc(it.category || "其他")}" style="font-size:10px;padding:1px 6px;">${esc(it.category || "其他")}</span>
+                    <span style="font-size:12.5px;font-weight:800;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(it.title)}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      container.innerHTML = html;
+    }
+
+    function setItView(v) { ui.itView = v; renderApp(); }
+    function selectDay(d) { ui.selectedDay = d; ui.itView = "timeline"; renderApp(); }
+
+    // =========================================================================
+    // TAB 2: EXPENSES
+    // =========================================================================
+    function renderExpensesTab(container) {
+      const rate = Number(state.exchangeRate) || 0.205;
+      let totalJPY = 0, totalTWD = 0;
+      const catTotals = {};
+
+      state.expenses.forEach(exp => {
+        const amt = Number(exp.amount) || 0;
+        const isJPY = exp.currency === "JPY";
+        if (isJPY) totalJPY += amt; else totalTWD += amt;
+        const twd = isJPY ? amt * rate : amt;
+        const c = exp.category || "其他";
+        catTotals[c] = (catTotals[c] || 0) + twd;
+      });
+
+      const grandTWD = Math.round(totalTWD + totalJPY * rate);
+      const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-head">
+            <span style="font-size:15px;font-weight:900;">💵 費用總覽</span>
+            <button class="btn btn-sm btn-pill" onclick="openExpenseModal(null)">+ 新增花費</button>
+          </div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:9px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border:1.5px solid var(--ink);border-radius:10px;background:#fff;">
+              <span style="font-size:12px;font-weight:900;">💱 匯率：1 JPY =</span>
+              <div style="display:flex;align-items:center;gap:5px;">
+                <input type="number" step="0.001" value="${rate}" onchange="updateRate(this.value)" style="width:74px;padding:3px 6px;border:1.5px solid var(--ink);border-radius:8px;text-align:center;font-size:12px;font-weight:900;" />
+                <span style="font-size:12px;font-weight:900;">TWD</span>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div style="padding:9px 11px;border:var(--border);border-radius:12px;background:var(--ink);color:#fff;">
+                <div style="font-size:10.5px;font-weight:800;color:var(--yellow);">折合台幣總計</div>
+                <div style="font-size:17px;font-weight:900;margin-top:2px;">NT$ ${grandTWD.toLocaleString()}</div>
+              </div>
+              <div style="padding:9px 11px;border:var(--border);border-radius:12px;background:#fff;">
+                <div style="font-size:10.5px;font-weight:800;color:var(--muted);">原幣小計</div>
+                <div style="font-size:12.5px;font-weight:900;margin-top:2px;">¥ ${totalJPY.toLocaleString()}</div>
+                <div style="font-size:12px;font-weight:800;color:var(--muted);">NT$ ${totalTWD.toLocaleString()}</div>
+              </div>
+            </div>
+
+            ${catEntries.length > 0 ? `
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                ${catEntries.map(([c, v]) => `
+                  <span class="pill cat-${esc(c)}">${esc(c)} NT$${Math.round(v).toLocaleString()}</span>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+        </div>
+
+        ${state.expenses.length === 0
+          ? `<div class="card"><div class="empty-state">尚無花費紀錄</div></div>`
+          : state.expenses.map(exp => {
+              const isJPY = exp.currency === "JPY";
+              const amt = Number(exp.amount) || 0;
+              const twd = isJPY ? Math.round(amt * rate) : amt;
+              return `
+                <div class="item-card" style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+                  <div style="min-width:0;flex:1;">
+                    <span class="pill cat-${esc(exp.category || "其他")}">${esc(exp.category || "其他")}</span>
+                    <div style="font-size:14px;font-weight:900;margin-top:4px;">${esc(exp.title)}</div>
+                    ${exp.note ? `<div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(exp.note)}</div>` : ""}
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                    <div style="text-align:right;">
+                      <div style="font-size:14.5px;font-weight:900;">${isJPY ? "¥" : "NT$"}${amt.toLocaleString()}</div>
+                      ${isJPY ? `<div style="font-size:11px;font-weight:700;color:var(--muted);">≈ NT$${twd.toLocaleString()}</div>` : ""}
+                    </div>
+                    <button class="mini-icon-btn" onclick="openExpenseModal('${esc(exp.id)}')" title="編輯">✏️</button>
+                  </div>
+                </div>
+              `;
+            }).join("")
+        }
+      `;
+    }
+
+    function updateRate(val) {
+      const n = parseFloat(val);
+      if (!isNaN(n) && n > 0) {
+        state.exchangeRate = n;
+        commitChange("💱 匯率已更新");
+      }
+    }
+
+    // =========================================================================
+    // TAB 3: COLLECTIBLES (Manholes + Stamps)
+    // =========================================================================
+    function renderCollectiblesTab(container) {
+      const renderSection = (type, title, bgVar) => {
+        const list = state[type] || [];
+        const done = list.filter(x => x.checked).length;
+        const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+        return `
+          <div class="card">
+            <div class="card-head" style="background:${bgVar};">
+              <div>
+                <div style="font-size:14.5px;font-weight:900;">${title}</div>
+                <div style="font-size:11px;font-weight:800;opacity:0.8;">已完成 ${done} / ${list.length}（${pct}%）</div>
+              </div>
+              <button class="btn btn-sm btn-pill" onclick="openCollectibleModal('${type}', null)">+ 新增</button>
+            </div>
+            <div class="card-body">
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+              ${list.length === 0
+                ? `<div class="empty-state" style="padding:14px 0;">尚無項目</div>`
+                : list.map(item => `
+                    <div style="display:flex;align-items:center;gap:8px;padding:7px 9px;border:1.5px solid var(--ink);border-radius:11px;margin-bottom:6px;background:${item.checked ? "#edf8f1" : "#fff"};">
+                      <input type="checkbox" class="check-box" ${item.checked ? "checked" : ""} onchange="toggleCollectible('${type}', '${esc(item.id)}')" />
+                      <div style="flex:1;min-width:0;">
+                        <div style="font-size:13.5px;font-weight:800;${item.checked ? "text-decoration:line-through;color:#7a807c;" : ""}">${esc(item.title)}</div>
+                        ${item.day ? `<div style="font-size:11px;font-weight:700;color:var(--muted);">${esc(item.day)}</div>` : ""}
+                      </div>
+                      <button class="mini-icon-btn" onclick="openCollectibleModal('${type}', '${esc(item.id)}')" title="編輯">✏️</button>
+                    </div>
+                  `).join("")
+              }
+            </div>
+          </div>
+        `;
+      };
+
+      container.innerHTML =
+        renderSection("manholes", "🟣 人孔蓋收集", "var(--yellow)") +
+        renderSection("stamps", "📮 集章任務", "var(--purple)");
+    }
+
+    function toggleCollectible(type, id) {
+      const item = (state[type] || []).find(x => x.id === id);
+      if (item) { item.checked = !item.checked; commitChange(); }
+    }
+
+    // =========================================================================
+    // TAB 4: SHOPPING (Ultra-Compact + In-Place Sort + Touch/Pointer Drag)
+    // =========================================================================
+    function renderShoppingTab(container) {
+      const rate = Number(state.exchangeRate) || 0.205;
+      const list = state.shopping || [];
+      const total = list.length;
+      const boughtCount = list.filter(x => x.bought).length;
+      const unboughtCount = total - boughtCount;
+
+      let estJPY = 0, estTWD = 0, boughtJPY = 0, boughtTWD = 0;
+      list.forEach(item => {
+        const p = Number(item.price) || 0;
+        const q = Math.max(1, Number(item.qty) || 1);
+        if (p > 0) {
+          const sub = p * q;
+          if (item.currency === "TWD") {
+            estTWD += sub;
+            if (item.bought) boughtTWD += sub;
+          } else {
+            estJPY += sub;
+            if (item.bought) boughtJPY += sub;
+          }
+        }
+      });
+
+      const estAllTWD = Math.round(estTWD + estJPY * rate);
+      const boughtAllTWD = Math.round(boughtTWD + boughtJPY * rate);
+
+      const visible = ui.shopSortMode
+        ? list
+        : list.filter(item => ui.shopFilter === "unbought" ? !item.bought : ui.shopFilter === "bought" ? item.bought : true);
+
+      container.innerHTML = `
+        <div class="card" style="margin-bottom:9px;">
+          <div class="card-head" style="padding:7px 10px;">
+            <div style="display:flex;align-items:baseline;gap:7px;min-width:0;">
+              <span style="font-size:14.5px;font-weight:900;white-space:nowrap;">🛍️ 購物清單</span>
+              <span style="font-size:11px;font-weight:800;opacity:0.8;white-space:nowrap;">已買 ${boughtCount} / ${total} 項</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+              <button class="btn btn-sm btn-pill ${ui.shopSortMode ? "btn-dark" : ""}" onclick="toggleShopSort()">
+                ${ui.shopSortMode ? "✓ 完成" : "↕️ 排序"}
+              </button>
+              <button class="btn btn-sm btn-pill" onclick="openShoppingModal(null)">+ 新增品項</button>
+            </div>
+          </div>
+
+          <div class="card-body" style="padding:8px 10px;">
+            <div class="shop-summary-row">
+              <div class="shop-sum-box">
+                <span class="shop-sum-label">預估總計</span>
+                <span class="shop-sum-val">¥${estJPY.toLocaleString()}<span class="shop-sum-sub">≈NT$${estAllTWD.toLocaleString()}</span></span>
+              </div>
+              <div class="shop-sum-box bought">
+                <span class="shop-sum-label">已購總計</span>
+                <span class="shop-sum-val">¥${boughtJPY.toLocaleString()}<span class="shop-sum-sub">≈NT$${boughtAllTWD.toLocaleString()}</span></span>
+              </div>
+            </div>
+
+            ${ui.shopSortMode ? `
+              <div style="padding:5px 9px;border:1.5px solid var(--ink);border-radius:8px;background:#fef6d8;font-size:11px;font-weight:800;">
+                💡 按住左側 ☰ 上下拖曳，或點右側 ⤒ ▲ ▼ 調整順序
+              </div>
+            ` : `
+              <div class="filter-row">
+                <button class="filter-pill ${ui.shopFilter === "all" ? "active" : ""}" onclick="setShopFilter('all')">全部 (${total})</button>
+                <button class="filter-pill ${ui.shopFilter === "unbought" ? "active-unbought" : ""}" onclick="setShopFilter('unbought')">未買 (${unboughtCount})</button>
+                <button class="filter-pill ${ui.shopFilter === "bought" ? "active-bought" : ""}" onclick="setShopFilter('bought')">已買 (${boughtCount})</button>
+              </div>
+            `}
+          </div>
+        </div>
+
+        <div id="shop-list-wrap">
+          ${visible.length === 0
+            ? `<div class="card"><div class="empty-state">沒有符合條件的購物項目</div></div>`
+            : visible.map((item, idx) => {
+                const qty = Math.max(1, Number(item.qty) || 1);
+                const p = Number(item.price) || 0;
+                const sym = item.currency === "TWD" ? "NT$" : "¥";
+                let priceText = "";
+                if (p > 0) priceText = qty > 1 ? `${sym}${p.toLocaleString()} ×${qty}` : `${sym}${p.toLocaleString()}`;
+                else if (qty > 1) priceText = `×${qty}`;
+
+                const isFirst = idx === 0;
+                const isLast = idx === visible.length - 1;
+
+                return `
+                  <div class="shop-card ${item.bought ? "is-bought" : ""}" data-shop-id="${esc(item.id)}">
+                    <div class="shop-row-1">
+                      ${ui.shopSortMode
+                        ? `<span class="drag-handle" data-drag-id="${esc(item.id)}" title="按住拖曳">☰</span>`
+                        : `<input type="checkbox" class="check-box" ${item.bought ? "checked" : ""} onchange="toggleShopBought('${esc(item.id)}')" />`
+                      }
+                      <div class="shop-name">${esc(item.name)}</div>
+                      <div class="shop-actions">
+                        ${ui.shopSortMode ? `
+                          <button class="mini-icon-btn yellow" ${isFirst ? "disabled" : ""} onclick="moveShopTop(${idx})" title="置頂">⤒</button>
+                          <button class="mini-icon-btn" ${isFirst ? "disabled" : ""} onclick="moveShopDelta(${idx}, -1)" title="上移">▲</button>
+                          <button class="mini-icon-btn" ${isLast ? "disabled" : ""} onclick="moveShopDelta(${idx}, 1)" title="下移">▼</button>
+                        ` : `
+                          <button class="mini-icon-btn mint" onclick="logShopExpense('${esc(item.id)}')" title="一鍵記帳">💵</button>
+                          <button class="mini-icon-btn" onclick="openShoppingModal('${esc(item.id)}')" title="編輯">✏️</button>
+                        `}
+                      </div>
+                    </div>
+
+                    <div class="shop-row-2">
+                      <span class="pill cat-${esc(item.category || "其他")}" style="font-size:10.5px;padding:1px 6px;">${esc(item.category || "其他")}</span>
+                      ${item.location ? `<span class="shop-tag shop-tag-loc">📍 ${esc(item.location)}</span>` : ""}
+                      ${priceText ? `<span class="shop-tag shop-tag-price">${esc(priceText)}</span>` : ""}
+                    </div>
+
+                    ${item.note ? `<div class="shop-note">${esc(item.note)}</div>` : ""}
+                  </div>
+                `;
+              }).join("")
+          }
+        </div>
+      `;
+
+      if (ui.shopSortMode) bindShopDragHandles();
+    }
+
+    function setShopFilter(f) { ui.shopFilter = f; renderApp(); }
+    function toggleShopSort() {
+      ui.shopSortMode = !ui.shopSortMode;
+      if (ui.shopSortMode) ui.shopFilter = "all";
+      renderApp();
+    }
+    function toggleShopBought(id) {
+      const item = state.shopping.find(x => x.id === id);
+      if (item) { item.bought = !item.bought; commitChange(); }
+    }
+    function moveShopTop(idx) {
+      if (idx <= 0 || idx >= state.shopping.length) return;
+      const [m] = state.shopping.splice(idx, 1);
+      state.shopping.unshift(m);
+      commitChange("⤒ 已移至最上方");
+    }
+    function moveShopDelta(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= state.shopping.length) return;
+      const [m] = state.shopping.splice(idx, 1);
+      state.shopping.splice(target, 0, m);
+      commitChange();
+    }
+
+    // Smart 1-click expense logging
+    function logShopExpense(id) {
+      const item = state.shopping.find(x => x.id === id);
+      if (!item) return;
+      const p = Number(item.price) || 0;
+      const q = Math.max(1, Number(item.qty) || 1);
+      const title = item.name + (q > 1 ? ` ×${q}` : "");
+      const note = item.location ? `購於 ${item.location}` : "來自購物清單";
+
+      if (p > 0) {
+        state.expenses.push({
+          id: "exp-" + Date.now(),
+          title,
+          currency: item.currency || "JPY",
+          amount: p * q,
+          category: "購物",
+          note
+        });
+        commitChange("💵 已加入費用總覽");
+      } else {
+        openExpenseModal(null, { title, currency: item.currency || "JPY", category: "購物", note });
+      }
+    }
+
+    // Touch & Pointer Drag-and-Drop Reordering for Shopping
+    function bindShopDragHandles() {
+      const wrap = document.getElementById("shop-list-wrap");
+      if (!wrap) return;
+      wrap.querySelectorAll(".drag-handle").forEach(handle => {
+        const startDrag = (clientY, card) => {
+          card.classList.add("shop-dragging");
+          let moved = false;
+
+          const onMove = (y) => {
+            const siblings = Array.from(wrap.querySelectorAll(".shop-card")).filter(el => el !== card);
+            for (const sib of siblings) {
+              const rect = sib.getBoundingClientRect();
+              if (y < rect.top + rect.height / 2) {
+                if (card.nextElementSibling !== sib) {
+                  wrap.insertBefore(card, sib);
+                  moved = true;
+                }
+                return;
+              }
+            }
+            if (wrap.lastElementChild !== card) {
+              wrap.appendChild(card);
+              moved = true;
+            }
+          };
+
+          const finish = () => {
+            card.classList.remove("shop-dragging");
+            window.removeEventListener("mousemove", mouseMove);
+            window.removeEventListener("mouseup", finish);
+            window.removeEventListener("touchmove", touchMove);
+            window.removeEventListener("touchend", finish);
+            window.removeEventListener("touchcancel", finish);
+            if (moved) {
+              const ids = Array.from(wrap.querySelectorAll(".shop-card")).map(el => el.dataset.shopId);
+              const map = new Map(state.shopping.map(x => [x.id, x]));
+              state.shopping = ids.map(id => map.get(id)).filter(Boolean);
+              commitChange("✅ 排序已更新");
+            }
+          };
+
+          const mouseMove = (e) => { e.preventDefault(); onMove(e.clientY); };
+          const touchMove = (e) => { if (e.touches[0]) { e.preventDefault(); onMove(e.touches[0].clientY); } };
+
+          window.addEventListener("mousemove", mouseMove, { passive: false });
+          window.addEventListener("mouseup", finish);
+          window.addEventListener("touchmove", touchMove, { passive: false });
+          window.addEventListener("touchend", finish);
+          window.addEventListener("touchcancel", finish);
+        };
+
+        handle.addEventListener("mousedown", e => {
+          e.preventDefault();
+          const card = handle.closest(".shop-card");
+          if (card) startDrag(e.clientY, card);
+        });
+        handle.addEventListener("touchstart", e => {
+          if (!e.touches[0]) return;
+          e.preventDefault();
+          const card = handle.closest(".shop-card");
+          if (card) startDrag(e.touches[0].clientY, card);
+        }, { passive: false });
+      });
+    }
+
+    // =========================================================================
+    // TAB 5: PACKING
+    // =========================================================================
+    function renderPackingTab(container) {
+      const list = state.packing || [];
+      const done = list.filter(x => x.checked).length;
+      const pct = list.length ? Math.round((done / list.length) * 100) : 0;
+
+      const grouped = {};
+      list.forEach(p => {
+        const c = p.category || "其他";
+        if (!grouped[c]) grouped[c] = [];
+        grouped[c].push(p);
+      });
+
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div style="font-size:15px;font-weight:900;">🎒 攜帶用品清單</div>
+              <div style="font-size:11px;font-weight:800;opacity:0.8;">已準備 ${done} / ${list.length} 項（${pct}%）</div>
+            </div>
+            <button class="btn btn-sm btn-pill" onclick="openPackingModal(null)">+ 新增用品</button>
+          </div>
+          <div class="card-body">
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
+            ${Object.keys(grouped).length === 0
+              ? `<div class="empty-state">尚無攜帶用品</div>`
+              : Object.entries(grouped).map(([cat, items]) => `
+                  <div style="margin-bottom:12px;">
+                    <div style="font-size:12px;font-weight:900;color:var(--muted);margin:0 0 5px 2px;">${esc(cat)}</div>
+                    ${items.map(p => `
+                      <div style="display:flex;align-items:center;gap:8px;padding:7px 9px;border:1.5px solid var(--ink);border-radius:11px;margin-bottom:6px;background:${p.checked ? "#edf8f1" : "#fff"};">
+                        <input type="checkbox" class="check-box" ${p.checked ? "checked" : ""} onchange="togglePacking('${esc(p.id)}')" />
+                        <span style="flex:1;font-size:13.5px;font-weight:800;${p.checked ? "text-decoration:line-through;color:#7a807c;" : ""}">${esc(p.text)}</span>
+                        <button class="mini-icon-btn" onclick="openPackingModal('${esc(p.id)}')" title="編輯">✏️</button>
+                      </div>
+                    `).join("")}
+                  </div>
+                `).join("")
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function togglePacking(id) {
+      const p = state.packing.find(x => x.id === id);
+      if (p) { p.checked = !p.checked; commitChange(); }
+    }
+
+    // =========================================================================
+    // MODAL SYSTEM (Add/Edit/Delete + Settings/Backup/Lock)
+    // =========================================================================
+    function openModalHTML(title, bodyHTML) {
+      const root = document.getElementById("modal-root");
+      root.innerHTML = `
+        <div class="modal-box" onclick="event.stopPropagation()">
+          <div class="modal-head">
+            <h3 class="modal-title">${title}</h3>
+            <button class="mini-icon-btn" onclick="closeModal()" aria-label="關閉">✕</button>
+          </div>
+          <div class="modal-body">${bodyHTML}</div>
+        </div>
+      `;
+      root.classList.remove("hidden");
+    }
+
+    function closeModal() {
+      const root = document.getElementById("modal-root");
+      root.classList.add("hidden");
+      root.innerHTML = "";
+    }
+
+    // 1. Itinerary Modal
+    function openItineraryModal(id) {
+      const it = id ? state.itinerary.find(x => x.id === id) : null;
+      const days = getUniqueDays();
+      const defaultDay = it ? it.day : (ui.selectedDay || "01/01");
+      const cats = ["交通", "住宿", "景點", "美食", "集章", "購物"];
+
+      openModalHTML(it ? "編輯行程" : "新增行程", `
+        <form id="m-it-form" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="grid-2">
+            <div>
+              <label class="field-label">日期（MM/DD）</label>
+              <input type="text" id="m-it-day" class="input-box" list="existing-days-list" value="${esc(defaultDay)}" placeholder="例如 12/18" required />
+              <datalist id="existing-days-list">${days.map(d => `<option value="${esc(d)}"></option>`).join("")}</datalist>
+            </div>
+            <div>
+              <label class="field-label">時間</label>
+              <input type="time" id="m-it-time" class="input-box" value="${esc(it ? it.time : "10:00")}" required />
+            </div>
+          </div>
+          <div>
+            <label class="field-label">分類</label>
+            <select id="m-it-cat" class="input-box">
+              ${cats.map(c => `<option value="${c}" ${it && it.category === c ? "selected" : ""}>${c}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="field-label">標題 *</label>
+            <input type="text" id="m-it-title" class="input-box" value="${esc(it ? it.title : "")}" required />
+          </div>
+          <div>
+            <label class="field-label">備註</label>
+            <textarea id="m-it-notes" rows="4" class="input-box">${esc(it ? (it.notes || "") : "")}</textarea>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            ${it ? `<button type="button" id="m-it-del" class="btn btn-danger">刪除</button>` : ""}
+            <button type="submit" class="btn btn-mint" style="flex:1;">💾 儲存</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById("m-it-form").onsubmit = (e) => {
+        e.preventDefault();
+        const item = {
+          id: it ? it.id : "it-" + Date.now(),
+          day: document.getElementById("m-it-day").value.trim(),
+          time: document.getElementById("m-it-time").value,
+          category: document.getElementById("m-it-cat").value,
+          title: document.getElementById("m-it-title").value.trim(),
+          notes: document.getElementById("m-it-notes").value.trim()
+        };
+        if (it) {
+          const i = state.itinerary.findIndex(x => x.id === it.id);
+          if (i !== -1) state.itinerary[i] = item;
+        } else {
+          state.itinerary.push(item);
+        }
+        ui.selectedDay = item.day;
+        closeModal();
+        commitChange("💾 行程已儲存");
+      };
+
+      const delBtn = document.getElementById("m-it-del");
+      if (delBtn) delBtn.onclick = () => {
+        state.itinerary = state.itinerary.filter(x => x.id !== it.id);
+        ensureValidSelectedDay();
+        closeModal();
+        commitChange("🗑️ 已刪除行程");
+      };
+    }
+
+    // 2. Expense Modal
+    function openExpenseModal(id, prefill = null) {
+      const exp = id ? state.expenses.find(x => x.id === id) : null;
+      const cats = ["交通", "住宿", "美食", "門票/體驗", "購物", "其他"];
+      const curCat = exp ? exp.category : (prefill ? prefill.category : "美食");
+      const curCurr = exp ? exp.currency : (prefill ? prefill.currency : "JPY");
+
+      openModalHTML(exp ? "編輯花費" : "新增花費", `
+        <form id="m-exp-form" style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <label class="field-label">項目名稱 *</label>
+            <input type="text" id="m-exp-title" class="input-box" value="${esc(exp ? exp.title : (prefill ? prefill.title : ""))}" required />
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">幣別</label>
+              <select id="m-exp-curr" class="input-box">
+                <option value="JPY" ${curCurr === "JPY" ? "selected" : ""}>JPY (¥)</option>
+                <option value="TWD" ${curCurr === "TWD" ? "selected" : ""}>TWD (NT$)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">金額 *</label>
+              <input type="number" id="m-exp-amt" min="0" step="1" class="input-box" value="${exp ? exp.amount : ""}" placeholder="輸入金額" required />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">分類</label>
+              <select id="m-exp-cat" class="input-box">
+                ${cats.map(c => `<option value="${c}" ${curCat === c ? "selected" : ""}>${c}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="field-label">備註</label>
+              <input type="text" id="m-exp-note" class="input-box" value="${esc(exp ? (exp.note || "") : (prefill ? (prefill.note || "") : ""))}" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            ${exp ? `<button type="button" id="m-exp-del" class="btn btn-danger">刪除</button>` : ""}
+            <button type="submit" class="btn btn-mint" style="flex:1;">💾 儲存</button>
+          </div>
+        </form>
+      `);
+
+      if (prefill) setTimeout(() => { const el = document.getElementById("m-exp-amt"); if (el) el.focus(); }, 60);
+
+      document.getElementById("m-exp-form").onsubmit = (e) => {
+        e.preventDefault();
+        const item = {
+          id: exp ? exp.id : "exp-" + Date.now(),
+          title: document.getElementById("m-exp-title").value.trim(),
+          currency: document.getElementById("m-exp-curr").value,
+          amount: Number(document.getElementById("m-exp-amt").value) || 0,
+          category: document.getElementById("m-exp-cat").value,
+          note: document.getElementById("m-exp-note").value.trim()
+        };
+        if (exp) {
+          const i = state.expenses.findIndex(x => x.id === exp.id);
+          if (i !== -1) state.expenses[i] = item;
+        } else {
+          state.expenses.push(item);
+        }
+        closeModal();
+        commitChange("💵 花費已儲存");
+      };
+
+      const delBtn = document.getElementById("m-exp-del");
+      if (delBtn) delBtn.onclick = () => {
+        state.expenses = state.expenses.filter(x => x.id !== exp.id);
+        closeModal();
+        commitChange("🗑️ 已刪除花費");
+      };
+    }
+
+    // 3. Collectible Modal
+    function openCollectibleModal(type, id) {
+      const item = id ? (state[type] || []).find(x => x.id === id) : null;
+      const label = type === "manholes" ? "人孔蓋" : "集章任務";
+
+      openModalHTML((item ? "編輯" : "新增") + label, `
+        <form id="m-col-form" style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <label class="field-label">預計日期</label>
+            <input type="text" id="m-col-day" class="input-box" value="${esc(item ? (item.day || "") : "")}" placeholder="選填，例如 12/20" />
+          </div>
+          <div>
+            <label class="field-label">名稱 *</label>
+            <input type="text" id="m-col-title" class="input-box" value="${esc(item ? item.title : "")}" required />
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            ${item ? `<button type="button" id="m-col-del" class="btn btn-danger">刪除</button>` : ""}
+            <button type="submit" class="btn btn-mint" style="flex:1;">💾 儲存</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById("m-col-form").onsubmit = (e) => {
+        e.preventDefault();
+        const obj = {
+          id: item ? item.id : (type === "manholes" ? "mh-" : "st-") + Date.now(),
+          day: document.getElementById("m-col-day").value.trim(),
+          title: document.getElementById("m-col-title").value.trim(),
+          checked: item ? Boolean(item.checked) : false
+        };
+        if (item) {
+          const i = state[type].findIndex(x => x.id === item.id);
+          if (i !== -1) state[type][i] = obj;
+        } else {
+          state[type].push(obj);
+        }
+        closeModal();
+        commitChange("💾 已儲存收集項目");
+      };
+
+      const delBtn = document.getElementById("m-col-del");
+      if (delBtn) delBtn.onclick = () => {
+        state[type] = state[type].filter(x => x.id !== item.id);
+        closeModal();
+        commitChange("🗑️ 已刪除項目");
+      };
+    }
+
+    // 4. Shopping Modal
+    function openShoppingModal(id) {
+      const item = id ? state.shopping.find(x => x.id === id) : null;
+      const cats = ["服飾", "呆呆獸周邊", "伴手禮", "零食/食品", "藥妝/日用", "其他"];
+
+      openModalHTML(item ? "編輯購物項目" : "新增購物項目", `
+        <form id="m-shop-form" style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <label class="field-label">品項名稱 *</label>
+            <input type="text" id="m-shop-name" class="input-box" value="${esc(item ? item.name : "")}" required />
+          </div>
+          <div>
+            <label class="field-label">📍 購買地點</label>
+            <input type="text" id="m-shop-loc" class="input-box" value="${esc(item ? (item.location || "") : "")}" />
+          </div>
+          <div class="grid-3">
+            <div>
+              <label class="field-label">幣別</label>
+              <select id="m-shop-curr" class="input-box">
+                <option value="JPY" ${!item || item.currency !== "TWD" ? "selected" : ""}>JPY (¥)</option>
+                <option value="TWD" ${item && item.currency === "TWD" ? "selected" : ""}>TWD (NT$)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">單價</label>
+              <input type="number" id="m-shop-price" min="0" step="1" class="input-box" value="${item && item.price !== "" && item.price !== null ? item.price : ""}" placeholder="選填" />
+            </div>
+            <div>
+              <label class="field-label">數量</label>
+              <input type="number" id="m-shop-qty" min="1" step="1" class="input-box" value="${item ? (item.qty || 1) : 1}" required />
+            </div>
+          </div>
+          <div class="grid-2" style="align-items:end;">
+            <div>
+              <label class="field-label">分類</label>
+              <select id="m-shop-cat" class="input-box">
+                ${cats.map(c => `<option value="${c}" ${item && item.category === c ? "selected" : ""}>${c}</option>`).join("")}
+              </select>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border:var(--border);border-radius:12px;background:#fff;cursor:pointer;">
+              <input type="checkbox" id="m-shop-bought" class="check-box" ${item && item.bought ? "checked" : ""} />
+              <span style="font-size:13px;font-weight:800;">已購買</span>
+            </label>
+          </div>
+          <div>
+            <label class="field-label">備註</label>
+            <textarea id="m-shop-note" rows="2" class="input-box">${esc(item ? (item.note || "") : "")}</textarea>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            ${item ? `<button type="button" id="m-shop-del" class="btn btn-danger">刪除</button>` : ""}
+            <button type="submit" class="btn btn-mint" style="flex:1;">💾 儲存</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById("m-shop-form").onsubmit = (e) => {
+        e.preventDefault();
+        const pRaw = document.getElementById("m-shop-price").value.trim();
+        const obj = {
+          id: item ? item.id : "sh-" + Date.now(),
+          name: document.getElementById("m-shop-name").value.trim(),
+          location: document.getElementById("m-shop-loc").value.trim(),
+          currency: document.getElementById("m-shop-curr").value,
+          price: pRaw === "" ? "" : Number(pRaw),
+          qty: Math.max(1, Number(document.getElementById("m-shop-qty").value) || 1),
+          category: document.getElementById("m-shop-cat").value,
+          bought: document.getElementById("m-shop-bought").checked,
+          note: document.getElementById("m-shop-note").value.trim()
+        };
+        if (item) {
+          const i = state.shopping.findIndex(x => x.id === item.id);
+          if (i !== -1) state.shopping[i] = obj;
+        } else {
+          state.shopping.push(obj);
+        }
+        closeModal();
+        commitChange("💾 購物項目已儲存");
+      };
+
+      const delBtn = document.getElementById("m-shop-del");
+      if (delBtn) delBtn.onclick = () => {
+        state.shopping = state.shopping.filter(x => x.id !== item.id);
+        closeModal();
+        commitChange("🗑️ 已刪除購物項目");
+      };
+    }
+
+    // 5. Packing Modal
+    function openPackingModal(id) {
+      const p = id ? state.packing.find(x => x.id === id) : null;
+      const defaultCats = ["證件與票券", "隨身與電子", "冬季保暖衣物", "日常與藥品", "其他"];
+      const allCats = Array.from(new Set([...defaultCats, ...state.packing.map(x => x.category).filter(Boolean)]));
+
+      openModalHTML(p ? "編輯攜帶用品" : "新增攜帶用品", `
+        <form id="m-pack-form" style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <label class="field-label">分類</label>
+            <input type="text" id="m-pack-cat" class="input-box" list="pack-cats-list" value="${esc(p ? p.category : "證件與票券")}" required />
+            <datalist id="pack-cats-list">${allCats.map(c => `<option value="${esc(c)}"></option>`).join("")}</datalist>
+          </div>
+          <div>
+            <label class="field-label">物品名稱 *</label>
+            <input type="text" id="m-pack-text" class="input-box" value="${esc(p ? p.text : "")}" required />
+          </div>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            ${p ? `<button type="button" id="m-pack-del" class="btn btn-danger">刪除</button>` : ""}
+            <button type="submit" class="btn btn-mint" style="flex:1;">💾 儲存</button>
+          </div>
+        </form>
+      `);
+
+      document.getElementById("m-pack-form").onsubmit = (e) => {
+        e.preventDefault();
+        const obj = {
+          id: p ? p.id : "pk-" + Date.now(),
+          category: document.getElementById("m-pack-cat").value.trim() || "其他",
+          text: document.getElementById("m-pack-text").value.trim(),
+          checked: p ? Boolean(p.checked) : false
+        };
+        if (p) {
+          const i = state.packing.findIndex(x => x.id === p.id);
+          if (i !== -1) state.packing[i] = obj;
+        } else {
+          state.packing.push(obj);
+        }
+        closeModal();
+        commitChange("💾 清單已更新");
+      };
+
+      const delBtn = document.getElementById("m-pack-del");
+      if (delBtn) delBtn.onclick = () => {
+        state.packing = state.packing.filter(x => x.id !== p.id);
+        closeModal();
+        commitChange("🗑️ 已刪除用品");
+      };
+    }
+
+    // 6. Backup, Settings & Lock Modal
+    function openSettingsModal() {
+      openModalHTML("📦 設定、備份與安全鎖", `
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div style="padding:10px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:12.5px;font-weight:900;">📝 手冊標題設定（同步至雲端）</div>
+            <input type="text" id="set-title" class="input-box" value="${esc(state.meta.title || "")}" placeholder="手冊標題" />
+            <input type="text" id="set-subtitle" class="input-box" value="${esc(state.meta.subtitle || "")}" placeholder="副標題（留白則自動依行程日期顯示）" />
+            <button type="button" id="set-meta-save" class="btn btn-sm btn-primary">💾 儲存標題</button>
+          </div>
+
+          <div style="padding:10px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:12.5px;font-weight:900;">☁️ 雲端同步設定</span>
+              <span style="font-size:11px;font-weight:700;color:var(--muted);">${ui.lastSync ? "最後同步 " + ui.lastSync : ""}</span>
+            </div>
+            <button type="button" id="set-sync-now" class="btn btn-sm btn-blue">🔄 立即與雲端同步</button>
+            <input type="url" id="set-url" class="input-box" value="${esc(getSyncUrl())}" placeholder="Google Apps Script /exec 網址" style="font-size:12px;" />
+            <input type="password" id="set-token" class="input-box" value="${esc(getToken())}" placeholder="專屬同步密碼（Token）" style="font-size:12px;" />
+            <button type="button" id="set-cred-save" class="btn btn-sm btn-mint">💾 更新連線設定並同步</button>
+          </div>
+
+          <div style="padding:10px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:12.5px;font-weight:900;">📂 JSON 備份</div>
+            <div class="grid-2">
+              <button type="button" id="set-export-btn" class="btn btn-sm btn-mint">📤 匯出 JSON</button>
+              <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+                📥 匯入 JSON
+                <input type="file" id="set-import-input" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <button type="button" id="set-lock-btn" class="btn btn-danger btn-full">🔒 鎖定並清除本機快取</button>
+        </div>
+      `);
+
+      document.getElementById("set-meta-save").onclick = () => {
+        state.meta.title = document.getElementById("set-title").value.trim() || "我的旅遊手冊";
+        state.meta.subtitle = document.getElementById("set-subtitle").value.trim();
+        closeModal();
+        commitChange("✅ 標題已更新");
+      };
+
+      document.getElementById("set-sync-now").onclick = () => {
+        closeModal();
+        backgroundSync(true);
+      };
+
+      document.getElementById("set-cred-save").onclick = () => {
+        const u = document.getElementById("set-url").value.trim();
+        const t = document.getElementById("set-token").value.trim();
+        if (!u || !t) { showToast("⚠️ 請填寫網址與密碼"); return; }
+        safeSet(LS_URL, u);
+        safeSet(LS_TOKEN, t);
+        closeModal();
+        backgroundSync(true);
+      };
+
+      document.getElementById("set-export-btn").onclick = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "travel_handbook_backup.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("📤 已下載 JSON 備份");
+      };
+
+      document.getElementById("set-import-input").onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            state = normalizeState(parsed);
+            ensureValidSelectedDay();
+            closeModal();
+            commitChange("📥 已匯入備份並同步至雲端");
+          } catch (err) {
+            showToast("⚠️ JSON 格式錯誤");
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      document.getElementById("set-lock-btn").onclick = () => {
+        safeRemove(LS_TOKEN);
+        safeRemove(LS_UNLOCKED);
+        safeRemove(LS_DATA);
+        state = createEmptyState();
+        closeModal();
+        showLockScreen();
+        showToast("🔒 已鎖定並清除本機快取");
+      };
+    }
+
+    // =========================================================================
+    // EVENT BINDINGS & BOOTSTRAP
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      // Close modal on backdrop click
+      document.getElementById("modal-root").addEventListener("click", closeModal);
+
+      // Header buttons
+      document.getElementById("brand-open-settings").addEventListener("click", openSettingsModal);
+      document.getElementById("backup-open-btn").addEventListener("click", openSettingsModal);
+      document.getElementById("sync-pill-btn").addEventListener("click", () => {
+        if (ui.syncState === "unauth") openSettingsModal();
+        else backgroundSync(true);
+      });
+
+      // Bottom nav
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          ui.tab = btn.dataset.tab;
+          ui.shopSortMode = false;
+          renderApp();
+          document.getElementById("main-content").scrollTop = 0;
+        });
+      });
+
+      // Lock screen controls
+      document.getElementById("toggle-url-edit-btn").addEventListener("click", () => {
+        document.getElementById("lock-url-summary-wrap").classList.add("hidden");
+        document.getElementById("lock-url-input-wrap").classList.remove("hidden");
+      });
+
+      document.getElementById("lock-eye-btn").addEventListener("click", () => {
+        const inp = document.getElementById("lock-token-input");
+        inp.type = inp.type === "password" ? "text" : "password";
+      });
+
+      document.getElementById("lock-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const url = document.getElementById("lock-url-input").value.trim() || DEFAULT_CLOUD_SYNC_URL;
+        const token = document.getElementById("lock-token-input").value.trim();
+
+        if (!url || !url.startsWith("http")) {
+          setLockStatus("請輸入有效的 Google Apps Script 網址（/exec）。", "error");
+          return;
+        }
+        if (!token) {
+          setLockStatus("請輸入專屬同步密碼。", "error");
+          return;
+        }
+
+        const btn = document.getElementById("lock-submit-btn");
+        btn.disabled = true;
+        btn.textContent = "⏳ 驗證並載入中...";
+        setLockStatus("正在連線至 Google 雲端驗證密碼...", "info");
+
+        try {
+          // CRITICAL: Unlock ONLY calls action: 'get', never overwrites cloud!
+          const res = await gasPost(url, { token, action: "get" });
+          if (res && res.status === "unauthorized") {
+            setLockStatus("❌ 密碼錯誤，請重新確認專屬同步密碼。", "error");
+          } else if (res && res.status === "ok") {
+            safeSet(LS_URL, url);
+            safeSet(LS_TOKEN, token);
+            safeSet(LS_UNLOCKED, "1");
+            state = res.data && typeof res.data === "object" ? normalizeState(res.data) : createEmptyState();
+            safeSet(LS_DATA, JSON.stringify(state));
+            ui.syncState = "synced";
+            ui.lastSync = nowStr();
+            enterApp();
+            showToast("🔓 已解鎖並載入雲端資料");
+          } else {
+            setLockStatus("⚠️ 雲端回應異常，請確認部署網址是否正確。", "error");
+          }
+        } catch (err) {
+          setLockStatus("⚠️ 無法連線至雲端，請檢查網路或網址是否正確。", "error");
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "🔓 解鎖並載入雲端資料";
+        }
+      });
+
+      document.getElementById("lock-offline-import").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            state = normalizeState(parsed);
+            safeSet(LS_DATA, JSON.stringify(state));
+            safeSet(LS_UNLOCKED, "1");
+            ui.syncState = "offline";
+            enterApp();
+            showToast("📂 已以離線備份解鎖");
+          } catch (err) {
+            setLockStatus("⚠️ JSON 備份檔格式錯誤，無法匯入。", "error");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Startup check
+      if (safeGet(LS_UNLOCKED) === "1") {
+        try {
+          const cached = safeGet(LS_DATA);
+          state = cached ? normalizeState(JSON.parse(cached)) : createEmptyState();
+        } catch (e) {
+          state = createEmptyState();
+        }
+        enterApp();
+        backgroundSync(false);
+      } else {
+        showLockScreen();
+      }
+    });
+  </script>
+</body>
+</html>
